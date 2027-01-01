@@ -23,6 +23,23 @@ Check(ChineseConverter.Traditional("发射")=="發射","context phrase launch");
 Check(ChineseConverter.Traditional("GPU 5.56x45")=="GPU 5.56x45","unchanged English");
 Check(ChineseConverter.Traditional("GPU 弹匣")=="GPU 彈匣","mixed English and Han");
 Check(x.Alternatives("备用弹匣").Contains("備用彈匣"),"non-indexed Traditional fallback");
+// Test the actual remote parser and transport abstraction without a real server.
+var routes = new List<string>();
+var remoteIndex = await ServerLocales.LoadAsync(route =>
+{
+    routes.Add(route);
+    var payload = System.Text.Json.JsonSerializer.Serialize(
+        new { err = 0, data = route == ServerLocales.EnglishRoute ? en : ch });
+    return Task.FromResult(payload);
+},ChineseConverter.Traditional);
+Check(routes.SequenceEqual(new[]{ServerLocales.EnglishRoute,ServerLocales.ChineseRoute}),"only two read-only locale requests");
+Check(remoteIndex.Alternatives("显示卡").Contains("GPU"),"server English aliases");
+Check(remoteIndex.Alternatives("显示卡").Contains("顯示卡"),"server Traditional aliases");
+Check(ServerLocales.Parse(System.Text.Json.JsonSerializer.Serialize(en)).Count==en.Count,"unwrapped locale map");
+try { ServerLocales.Parse("{\"err\":1,\"data\":{}}"); throw new Exception("accepted failed response"); }
+catch(InvalidDataException) { Console.WriteLine("PASS reject server error"); }
+try { ServerLocales.Parse("{\"err\":0,\"data\":null}"); throw new Exception("accepted null locale"); }
+catch(InvalidDataException) { Console.WriteLine("PASS reject missing server locale"); }
 // Verify automatic detection, and rejection of a stale backup directory.
 var tmp=Path.Combine(Path.GetTempPath(),"universal-search-"+Guid.NewGuid().ToString("N"));
 try
