@@ -1,57 +1,42 @@
-# SPT Universal Search — 0.2.2 Alpha
+# SPT Universal Search — 0.3.2 Alpha
 
-不改變遊戲顯示語言，同時支援簡體中文、繁體中文和英文物品搜尋。
-
-目標 SPT 5.0.1 / Fika 3.0。使用者已確認 0.2.2 可進行兩個中文字的搜尋；0.2.0 三字以上搜尋可用，0.2.1 日誌也確認可連線到遠端 SPT 伺服器建立語系索引。仍為 Alpha，尚未全面測試其他介面及模組相容性。
+目標 SPT 5.0.1 / Fika 3.0。保留簡體中文顯示語言，加入三語物品搜尋。使用者已在 SPT 5.0.1 / Fika 3.0 實機確認跳蚤市場、手冊、倉庫及藏身處三語搜尋正常；GPU 子字串相符的既有行為保留，不處理商人及彈匣預設。
 
 ## 安裝方式
 
-### 玩家（免編譯）
+- **0.3.2 Alpha（最新原始碼）**：[Release](https://github.com/R1ddlEDz/SPT-UniversalSearch/releases/tag/v0.3.2-alpha)；目前須自行編譯，預編譯安裝包待補。
+- **0.2.2 Alpha（免編譯）**：[下載既有 Client ZIP](https://github.com/R1ddlEDz/SPT-UniversalSearch/releases/tag/v0.2.2-alpha)，解壓縮到 SPT 遊戲根目錄即可使用跳蚤市場及手冊搜尋。
 
-1. 到 [0.2.2 Alpha Release](https://github.com/R1ddlEDz/SPT-UniversalSearch/releases/tag/v0.2.2-alpha) 下載 **SPT-UniversalSearch-0.2.2-Alpha-Client.zip**（不是 Source code.zip）。
-2. 關閉 SPT，將 ZIP 解壓縮至有 EscapeFromTarkov.exe 的遊戲根目錄；若已安裝舊版，覆蓋 UniversalSearch 插件。
-3. 啟動遊戲，直接搜尋簡體、繁體或英文。無須安裝 .NET SDK、手動提供語系 JSON 或修改伺服器。
+### 0.3.2 從原始碼安裝
 
-卸載：關閉遊戲，移除 BepInEx/plugins/UniversalSearch 資料夾即可。
+1. 關閉遊戲，備份 BepInEx/plugins/UniversalSearch 及 BepInEx/config/com.riddle.spt.universalsearch.cfg。
+2. 解壓縮，執行 Build-and-Install.cmd，輸入 C:\SPT5（需 .NET 10 SDK）。
+3. 腳本先執行單元測試再編譯；全部成功才覆蓋插件。
+4. 啟動遊戲，確認 0.3.2。依 TEST-CHECKLIST.md 測試。
+5. 無須改伺服器、手動提供語系資料；原有設定檔及 aliases.json 保留。
 
-### 開發者（從原始碼編譯）
+## 0.3.2 修改
 
-若要自行修改程式，下載 Source code (zip)，解壓縮後執行 Build-and-Install.cmd（需 .NET 10 SDK）。
+- 0.3.1 的倉庫掛鉤註冊失敗。重新分析使用者提供的 interop DLL，確認 _textSearchTemplates 是 Il2CppSystem.Collections.Generic.List<MongoID>。Add 返回 void，不是 bool；現在用 Contains 去重，再 Add，標記原生搜尋篩選更新。保留原有庫存篩選，未改物品或容器。
+- 藏身處：從目前 production panel 的 _schemes 只讀取得已指派的配方產物、物品／資源需求 ID；用 TryCast 讀取衍生類型。優先在該範圍建立明確單一原生搜尋詞，減少全目錄歧義；無法讀取範圍時回退原全目錄匹配。仍不是任意多項跨語言模糊搜尋；同一個片段無法涵蓋結果時不改原查詢。
+- 新增依查詢類型分開的藏身處狀態日誌；不記錄查詢內容、物品 ID 或存檔。沒有改動跳蚤市場、手冊 scorer 或簡繁轉換字典。
+- 獨立適配器失敗不影響原有搜尋；可個別關閉。
 
-## 開發者本機打包
+## 設定
 
-需要 .NET 10 SDK 和已執行過一次的 SPT 5.0.1 遊戲目錄（BepInEx interop DLL）。
-執行：
+BepInEx/config/com.riddle.spt.universalsearch.cfg：
+- StashSearch = true：倉庫搜尋。
+- HideoutSearch = true：藏身處搜尋。
+- HideoutNativeLocale = ch：遊戲為簡體中文；英文介面改 en。
+
+其他既有設定保持。若異常，關閉新增功能後重啟或用 0.2.2 已驗證的客戶端包覆蓋插件並恢復設定備份。
+
+## 開發者打包
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Build-Release.ps1 -GamePath "C:\SPT5"
 ```
 
-通過獨立單元測試與編譯後，輸出 artifacts/SPT-UniversalSearch-0.2.2-Alpha-Client.zip。不會安裝到遊戲。
-也可使用 Build-and-Install.cmd 直接在測試機編譯及安裝。
+產出 artifacts/SPT-UniversalSearch-0.3.2-Alpha-Client.zip。只包含自製 DLL、別名、授權文件與安裝說明，不包含遊戲 DLL 或原語系資料。OpenCC 字典採 Apache-2.0；插件本身正式開源授權待專案擁有者決定。
 
-## 0.2.0 開發重點
-
-- 透過已存在於 SPT 客戶端的 SPTushonka.Common.Http.RequestHandler.GetJsonAsync(string) 嘗試讀取 /client/locale/en 與 /client/locale/ch。
-- 僅保留物品名稱索引需要的資料，無獨立 IP、帳密、資料寫入或傳送至第三方服務。無需原始語系檔案分發。
-- 保留本機語系 fallback；如果無法建立完整索引，原始搜尋保持不變。
-- 內嵌 OpenCC 1.1.9 的兩份 Apache-2.0 字典，採第一候選最長匹配（非完整 OpenCC 引擎）。
-- 只打包自製 DLL、自訂 aliases、字典授權及安裝文件。遊戲 DLL 和 JSON 不會打包。
-
-## 後續驗證項目
-
-- 只有客戶端、不含本機 en.json/ch.json 的遠端 Fika 玩家。
-- 已有使用者日誌證實 connected server index ready；仍需驗證完全沒有本機語系檔案的客戶端。
-- 伺服器不在或回應失敗時，保留既有本機索引或原始搜尋。
-- 與其他搜尋模組和 Fika 共存。
-
-上游字典授權見 OPENCC-LICENSE.txt / THIRD-PARTY-NOTICES.txt；自製插件本身的正式開源授權尚待專案擁有者決定。
-
-## 0.2.2 兩字元中文搜尋
-
-- 在 BrowseCategoriesPanel.Filter 僅將恰好兩個中文字的內部參數附加零寬標記（U+200B）；不修改輸入框或全域門檻。
-- SearchQuery.Create 解碼為原始兩字；既有別名 scorer 照常執行。若原生路徑繞過 Create 掛鉤，嘗試還原原生查詢；若 scorer 不接受短查詢，使用同一物品候選的字面子字串匹配。
-- 英文、混合字串、單一字元及三字以上的查詢不轉換。不修改防連續觸發機制。
-- 日誌：two-Han-character Filter and Create hooks installed；two-Han query forwarded through browse Filter；short query restored at SearchQuery.Create；two-Han query reached MatchScore；two-Han substring fallback matched。
-- 使用者已確認兩字搜尋可用；若在其他畫面或模組組合失敗，請回傳 LogOutput.log 中 Universal Search 的訊息。
-- 可設定 AllowTwoCharacterSearch = false 並重啟遊戲。
+本版已由使用者確認實機搜尋測試通過。尚未全面驗證不同模組、語言及 Fika 多人組合，仍為 Alpha。

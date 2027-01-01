@@ -29,15 +29,16 @@ internal static class ShortSearch
         if (!Enabled) { log.LogInfo("Universal Search: two-character search disabled."); return; }
         try
         {
+            _textGetter = AccessTools.Method(typeof(global::SearchQuery),"get__text",Type.EmptyTypes);
+            if (_textGetter == null || _textGetter.IsStatic || _textGetter.ReturnType != typeof(string))
+                throw new MissingMethodException("SearchQuery text getter");
             var panel = Type.GetType("EFT.UI.BrowseCategoriesPanel, Assembly-CSharp",false)
                         ?? AccessTools.TypeByName("EFT.UI.BrowseCategoriesPanel");
             if (panel == null) throw new MissingMemberException("BrowseCategoriesPanel");
             var filter = AccessTools.Method(panel,"Filter",new[]{typeof(string)});
             var create = AccessTools.Method(typeof(global::SearchQuery),"Create",new[]{typeof(string)});
-            _textGetter = AccessTools.Method(typeof(global::SearchQuery),"get__text",Type.EmptyTypes);
             if (filter == null || filter.IsStatic ||
-                create == null || !create.IsStatic || create.ReturnType != typeof(global::SearchQuery) ||
-                _textGetter == null || _textGetter.IsStatic || _textGetter.ReturnType != typeof(string))
+                create == null || !create.IsStatic || create.ReturnType != typeof(global::SearchQuery))
                 throw new MissingMethodException("Browse Filter / SearchQuery.Create / text getter");
             const BindingFlags hooks = BindingFlags.Static|BindingFlags.NonPublic;
             // Install decoder first: if it cannot be hooked, never adapt Filter.
@@ -94,6 +95,20 @@ internal static class ShortSearch
                 _log?.LogWarning("Universal Search: short query inspection failed ("+ex.GetBaseException().GetType().Name+").");
             return false;
         }
+    }
+
+    public static bool TryGetPlainTwoHan(global::SearchQuery instance,out string query)
+    {
+        query = "";
+        if (!Enabled || _textGetter == null) return false;
+        try
+        {
+            var text = _textGetter.Invoke(instance,null) as string;
+            if (!ShortQuery.IsTwoHan(text)) return false;
+            query = text!;
+            return true;
+        }
+        catch { return false; }
     }
 
     public static void ReportFallback()

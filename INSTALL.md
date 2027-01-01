@@ -1,6 +1,6 @@
-# Universal Search — 0.2.2 Alpha client package
+# Universal Search — 0.3.2 Alpha client package
 
-**Alpha — two-character Chinese search confirmed by a user on SPT 5.0.1; broader compatibility testing remains pending.**
+**0.3.2 Alpha — user-tested on SPT 5.0.1: flea market, handbook, stash and hideout search. Wider compatibility remains unverified.**
 
 1. Close SPT.
 2. Extract the ZIP into the SPT game root (where EscapeFromTarkov.exe is).
@@ -16,4 +16,6 @@ To uninstall, close the game and remove only BepInEx/plugins/UniversalSearch.
 
 This package does not include game DLLs or original locale data.
 
-Test two-character queries: 顯卡 / 彈匣 / 显卡 / 弹匣. Short-search adaptation is user-tested (Alpha). Disable AllowTwoCharacterSearch and restart to revert.
+Test two-character queries: 顯卡 / 彈匣 / 显卡 / 弹匣. The original browse adaptation was user-tested in 0.2.2. Disable ExpandShortSearch and SurfaceDiagnostics and restart to disable the new experimental features. Disable AllowTwoCharacterSearch to disable browse short search. Roll back by overwriting with the 0.2.2 client ZIP while the game is closed.
+
+For stash/hideout issues, set StashSearch=false or HideoutSearch=false and restart. HideoutNativeLocale=ch assumes Simplified Chinese display.
