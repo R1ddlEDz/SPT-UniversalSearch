@@ -6,9 +6,17 @@
 
 ## 安裝方式
 
-目前提供原始碼：下載 GitHub Source ZIP，完整解壓縮，關閉遊戲，執行 Build-and-Install.cmd 並輸入 SPT 安裝路徑（需 .NET 10 SDK）。
+### 玩家（免編譯）
 
-預編譯 Client ZIP 未發布；專案已提供下方打包腳本，產出的 Client ZIP 才能直接解壓縮到遊戲根目錄，不須 SDK。
+1. 到 [0.2.2 Alpha Release](https://github.com/R1ddlEDz/SPT-UniversalSearch/releases/tag/v0.2.2-alpha) 下載 **SPT-UniversalSearch-0.2.2-Alpha-Client.zip**（不是 Source code.zip）。
+2. 關閉 SPT，將 ZIP 解壓縮至有 EscapeFromTarkov.exe 的遊戲根目錄；若已安裝舊版，覆蓋 UniversalSearch 插件。
+3. 啟動遊戲，直接搜尋簡體、繁體或英文。無須安裝 .NET SDK、手動提供語系 JSON 或修改伺服器。
+
+卸載：關閉遊戲，移除 BepInEx/plugins/UniversalSearch 資料夾即可。
+
+### 開發者（從原始碼編譯）
+
+若要自行修改程式，下載 Source code (zip)，解壓縮後執行 Build-and-Install.cmd（需 .NET 10 SDK）。
 
 ## 開發者本機打包
 
