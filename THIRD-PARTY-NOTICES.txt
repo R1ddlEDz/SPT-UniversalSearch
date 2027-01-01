@@ -1,0 +1,10 @@
+This project redistributes the following unmodified dictionary data from OpenCC
+(Open Chinese Convert), version 1.1.9:
+  data/dictionary/STCharacters.txt
+  data/dictionary/STPhrases.txt
+Project: https://github.com/BYVoid/OpenCC/tree/ver.1.1.9
+Copyright OpenCC contributors (see upstream project).
+Licensed under the Apache License, Version 2.0; see OPENCC-LICENSE.txt.
+The dictionaries are embedded in the compiled plugin. The managed longest-prefix
+conversion code in this project is independently implemented and is not the full
+OpenCC conversion engine.
