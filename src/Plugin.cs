@@ -9,7 +9,7 @@ using HarmonyLib;
 
 namespace SPT.UniversalSearch;
 
-[BepInPlugin(Guid, "SPT Universal Search", "0.2.0")]
+[BepInPlugin(Guid, "SPT Universal Search", "0.2.2")]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.riddle.spt.universalsearch";
@@ -18,6 +18,7 @@ public sealed class Plugin : BasePlugin
     private static ConfigEntry<bool>? _enabled;
     private static ConfigEntry<bool>? _diagnostic;
     private static ConfigEntry<bool>? _useServer;
+    private static ConfigEntry<bool>? _shortSearch;
     private static Harmony? _harmony;
     [ThreadStatic] private static bool _evaluatingAlias;
     private static int _successfulAliases;
@@ -30,6 +31,7 @@ public sealed class Plugin : BasePlugin
         _enabled = Config.Bind("General","Enabled",true,"Enable additional Chinese and English item-name matching.");
         _diagnostic = Config.Bind("General","DiagnosticLogging",true,"Log the first few successful alias matches to verify the alpha.");
         _useServer = Config.Bind("General","UseConnectedServer",true,"Read English and Chinese item names from the connected SPT server; use local files as fallback.");
+        _shortSearch = Config.Bind("General","AllowTwoCharacterSearch",true,"Experimental: enable two-Han-character item search in browse panel. Restart after changing.");
         try
         {
             var folder = Path.GetDirectoryName(typeof(Plugin).Assembly.Location)
@@ -66,7 +68,8 @@ public sealed class Plugin : BasePlugin
             var postfix = typeof(Plugin).GetMethod(nameof(ScorePostfix),BindingFlags.Static|BindingFlags.NonPublic)
                           ?? throw new MissingMethodException(nameof(ScorePostfix));
             _harmony.Patch(method,postfix:new HarmonyMethod(postfix));
-            Log.LogInfo("Universal Search 0.2.0: MatchScore patch installed.");
+            Log.LogInfo("Universal Search 0.2.2: MatchScore patch installed.");
+            ShortSearch.Install(_harmony,Log,_enabled,_shortSearch,()=>Volatile.Read(ref _index)!=null);
             if (_useServer.Value && _enabled.Value)
                 _ = Task.Run(() => LoadConnectedServerAsync(custom));
             else if (Volatile.Read(ref _index) == null)
@@ -127,17 +130,31 @@ public sealed class Plugin : BasePlugin
             __instance == null || string.IsNullOrWhiteSpace(__0)) return;
         if (_diagnostic?.Value == true && Interlocked.Exchange(ref _observedScorer,1)==0)
             _log?.LogInfo("Universal Search: native search scorer observed.");
-        // Native positive matches already work; do not perturb their ranking.
-        if (__result > 0) return;
+        bool shortQuery = ShortSearch.TryGetActiveQuery(__instance,out string query,out bool encoded);
+        // Preserve original native positive scores, except if a marker reached native scoring.
+        if (__result > 0 && !encoded) return;
         var original = __result;
         try
         {
             _evaluatingAlias = true;
+            // When Create was bypassed, construct the original native query and
+            // reuse its scoring; the recursion guard leaves its native result intact.
+            var scorer = encoded ? global::SearchQuery.Create(query) : __instance;
+            if (encoded) __result = scorer.MatchScore(__0);
+            bool substringMatch = shortQuery && __0.Contains(query,StringComparison.Ordinal);
             foreach (var alias in index.Alternatives(__0))
             {
                 if (string.Equals(alias,__0,StringComparison.OrdinalIgnoreCase)) continue;
-                int score = __instance.MatchScore(alias);
+                int score = scorer.MatchScore(alias);
+                if (shortQuery && alias.Contains(query,StringComparison.Ordinal)) substringMatch = true;
                 if (score > __result) __result = score;
+            }
+            // Native score is preferred; if the native scorer itself rejects two
+            // Han characters, a literal substring of the same item is a minimal hit.
+            if (__result <= 0 && substringMatch)
+            {
+                __result = 1;
+                ShortSearch.ReportFallback();
             }
             if (__result > original && _diagnostic?.Value == true && Interlocked.Increment(ref _successfulAliases) <= 8)
                 _log?.LogInfo("Universal Search: alias matched an indexed candidate.");

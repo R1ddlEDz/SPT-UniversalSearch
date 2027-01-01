@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>SPT.UniversalSearch</AssemblyName>
     <RootNamespace>SPT.UniversalSearch</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.2</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
