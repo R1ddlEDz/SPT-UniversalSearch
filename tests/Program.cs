@@ -40,6 +40,15 @@ try { ServerLocales.Parse("{\"err\":1,\"data\":{}}"); throw new Exception("accep
 catch(InvalidDataException) { Console.WriteLine("PASS reject server error"); }
 try { ServerLocales.Parse("{\"err\":0,\"data\":null}"); throw new Exception("accepted null locale"); }
 catch(InvalidDataException) { Console.WriteLine("PASS reject missing server locale"); }
+// Two-Han browse-only forwarding marker: preserve normal and mixed queries.
+foreach(var word in new[]{"顯卡","彈匣","显卡","弹匣"})
+{
+    var forwarded = ShortQuery.Forward(word);
+    Check(forwarded.Length==3 && forwarded.Trim().Length==3 &&
+        ShortQuery.TryDecode(forwarded,out var restored) && restored==word,"short query round trip");
+}
+foreach(var word in new[]{"AB","GPU","顯示卡","A卡","卡","顯 卡","顯卡 "})
+    Check(ShortQuery.Forward(word)==word && !ShortQuery.TryDecode(word,out _),"normal query unchanged");
 // Verify automatic detection, and rejection of a stale backup directory.
 var tmp=Path.Combine(Path.GetTempPath(),"universal-search-"+Guid.NewGuid().ToString("N"));
 try
