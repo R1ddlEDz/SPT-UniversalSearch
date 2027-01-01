@@ -1,3 +1,26 @@
+## 0.3.2 Alpha — user-tested
+
+- Correct native stash collection from HashSet to List; Add returns void, use Contains.
+- Read recipe scope for conservative hideout query mapping; fall back if scope unavailable.
+- Add diagnostics per query type and scoped translation tests.
+- No changes to original MatchScore or short-query patches.
+- User confirmed successful in-game stash and hideout multilingual searches; logs confirmed list extension and recipe-scope adapters.
+- Wider Fika and mod compatibility pending.
+
+## 0.3.1 Alpha — experimental test build
+
+- Retain browse/handbook scoring unchanged, including GPU substring matches.
+- Add stash template ID set extension and conservative hideout search parameter mapping.
+- Remove magazine-preset diagnostic probe from the test scope.
+- Add independent-query tests; build and in-game verification pending.
+
+## 0.3.0 Alpha — experimental test build
+
+- Retain 0.2.2 browse short-query adaptation and multilingual index.
+- Add opt-out plain two-Han fallback for indexed candidates reaching the native scorer, without changing additional UI thresholds.
+- Add bounded, observation-only UI probes for browse, handbook, stash, hideout production and magazine presets.
+- Add correlation unit tests and a manual test checklist. Not yet compiled or run in the game in this environment.
+
 # Changelog
 
 ## 0.2.2 Alpha (user-tested)
