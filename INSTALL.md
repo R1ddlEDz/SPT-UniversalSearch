@@ -1,6 +1,6 @@
-# Universal Search — 0.2.0 Alpha client package
+# Universal Search — 0.2.2 Alpha client package
 
-**Development build — not yet validated in-game.**
+**Alpha — two-character Chinese search confirmed by a user on SPT 5.0.1; broader compatibility testing remains pending.**
 
 1. Close SPT.
 2. Extract the ZIP into the SPT game root (where EscapeFromTarkov.exe is).
@@ -15,3 +15,5 @@ To disable server retrieval, set UseConnectedServer=false in BepInEx/config/com.
 To uninstall, close the game and remove only BepInEx/plugins/UniversalSearch.
 
 This package does not include game DLLs or original locale data.
+
+Test two-character queries: 顯卡 / 彈匣 / 显卡 / 弹匣. Short-search adaptation is user-tested (Alpha). Disable AllowTwoCharacterSearch and restart to revert.
