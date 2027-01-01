@@ -4,7 +4,15 @@
 
 ## 安裝方式
 
-- **0.3.2 Alpha（最新原始碼）**：[Release](https://github.com/R1ddlEDz/SPT-UniversalSearch/releases/tag/v0.3.2-alpha)；目前須自行編譯，預編譯安裝包待補。
+### 玩家（免編譯）
+
+1. 到 [0.3.2 Alpha Release](https://github.com/R1ddlEDz/SPT-UniversalSearch/releases/tag/v0.3.2-alpha) 下載 **SPT-UniversalSearch-0.3.2-Alpha-Client.zip**（不是 Source code）。
+2. 關閉 SPT，解壓縮到有 EscapeFromTarkov.exe 的遊戲根目錄；舊版可覆蓋。
+3. 啟動遊戲即可搜尋，無須 .NET SDK、手動提供語系 JSON 或伺服器端安裝。
+
+卸載：關閉遊戲，移除 BepInEx/plugins/UniversalSearch 即可。
+
+### 舊版下載
 - **0.2.2 Alpha（免編譯）**：[下載既有 Client ZIP](https://github.com/R1ddlEDz/SPT-UniversalSearch/releases/tag/v0.2.2-alpha)，解壓縮到 SPT 遊戲根目錄即可使用跳蚤市場及手冊搜尋。
 
 ### 0.3.2 從原始碼安裝
